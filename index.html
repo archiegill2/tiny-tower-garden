@@ -2,235 +2,151 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tower Garden">
+<meta name="theme-color" content="#16223d">
 <title>Tiny Tower Garden</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0;padding:0}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:#26323c;
-    background:#bfe3f5;
-    display:flex;justify-content:center;
-    overflow:hidden;
-    -webkit-user-select:none;user-select:none;
-  }
-  #phone{
-    width:100%;max-width:440px;height:100%;
-    display:flex;flex-direction:column;
-    position:relative;overflow:hidden;
-    background:linear-gradient(180deg,#a8dcf2 0%,#cbeaf0 42%,#dcf0c9 70%,#bfe0a0 100%);
-  }
-  #hud{flex:0 0 auto;padding:10px 14px 8px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.10));position:relative;z-index:6;}
-  .topline{position:absolute;left:12px;right:12px;top:8px;display:flex;justify-content:space-between}
-  .ib{width:32px;height:32px;border-radius:50%;border:1px solid rgba(38,50,60,.15);background:rgba(255,255,255,.8);font-size:15px;line-height:1;padding:0;cursor:pointer;color:#26323c;}
-  .ib:active{transform:scale(.9)}
-  #title{font-size:12px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;opacity:.55;margin-top:14px}
-  #coinRow{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px}
-  #coinIcon{width:38px;height:38px;flex:0 0 auto}
-  #coins{font-size:38px;font-weight:900;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
-  #rate{font-size:12.5px;font-weight:600;opacity:.6;margin-top:1px;font-variant-numeric:tabular-nums}
-  #away{display:none;margin:7px auto 0;max-width:330px;font-size:12px;font-weight:700;color:#14663a;background:rgba(255,255,255,.75);border:1px solid rgba(20,102,58,.18);border-radius:999px;padding:6px 12px;}
-  #away.on{display:block;animation:pop .3s ease-out}
-  #world{flex:1 1 auto;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:4px 12px 10px;cursor:pointer;touch-action:manipulation;}
-  #scene{position:relative;width:100%;max-width:340px;transform-origin:50% 100%;transition:transform .07s ease-out}
-  #scene.pop{transform:scale(.955)}
-  #sceneInner{position:relative;width:100%}
-  .cloud{position:absolute;opacity:.85;animation:drift linear infinite;pointer-events:none}
-  @keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(360px)}}
-  #sun{position:absolute;right:-6px;top:-4px;width:78px;height:78px;opacity:.95;pointer-events:none}
-  #towerStack{display:flex;flex-direction:column;align-items:center}
-  .floorB{width:100%;flex:0 0 auto;animation:rise .32s cubic-bezier(.2,1.4,.4,1);position:relative}
-  @keyframes rise{from{transform:translateY(14px) scale(.9);opacity:0}to{transform:none;opacity:1}}
-  .floorB svg{display:block;width:100%;height:auto}
-  #spireBox{display:flex;justify-content:center}
-  #groundWrap{position:relative;margin-top:-2px;width:100%}
-  #groundWrap svg{display:block;width:100%;height:auto}
-  #plots{position:absolute;left:5%;right:5%;bottom:6%;height:52%;display:grid;gap:2px;align-items:end;justify-items:center;}
-  .plot{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%}
-  .plot svg{width:100%;max-width:26px;height:auto}
-  .plantGrow{animation:grow .42s cubic-bezier(.2,1.6,.4,1);transform-origin:50% 100%;width:100%;display:flex;justify-content:center}
-  @keyframes grow{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
-  .floaty{position:absolute;pointer-events:none;z-index:20;width:30px;height:30px;animation:fly .82s ease-out forwards;}
-  @keyframes fly{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}18%{transform:translate(-50%,-60%) scale(1.1);opacity:1}100%{transform:translate(-50%,-190%) scale(.85);opacity:0}}
-  #gardener{position:absolute;bottom:2px;width:22px;height:28px;z-index:8;transition:left 1.1s linear;display:none}
-  #gardener svg{display:block;width:100%;height:100%}
-  .bob{animation:bob .55s ease-in-out infinite;width:100%;height:100%}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-  #shop{flex:0 0 auto;padding:8px 10px 14px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.72));border-top:1px solid rgba(38,50,60,.10);z-index:6;}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-  .card{font-family:inherit;text-align:left;cursor:pointer;color:#26323c;border:1px solid rgba(38,50,60,.13);border-radius:14px;background:linear-gradient(180deg,#fffdf4,#fff3cf);box-shadow:0 2px 0 rgba(38,50,60,.07);padding:8px 9px;display:flex;align-items:center;gap:8px;touch-action:manipulation;}
-  .card:active:not(.off){transform:scale(.965)}
-  .card.off{background:linear-gradient(180deg,#eef1f2,#e4e9eb);opacity:.8;box-shadow:none}
-  .ci{width:32px;height:32px;flex:0 0 auto}
-  .ci svg{display:block;width:100%;height:100%}
-  .ct{flex:1;min-width:0}
-  .ct b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ct small{display:block;font-size:10.5px;opacity:.62;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ct i{display:block;font-style:normal;font-size:11.5px;font-weight:900;color:#8a6100}
-  .card.off .ct i{color:rgba(38,50,60,.42)}
-  #scrim{position:absolute;inset:0;z-index:40;display:none;background:rgba(24,38,46,.5);padding:16px;align-items:center;justify-content:center;}
-  #scrim.on{display:flex}
-  .sheet{background:#fff;border-radius:20px;padding:16px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pop .2s ease-out;max-height:100%;overflow:auto;}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
-  .sheet h2{margin:0 0 3px;font-size:16.5px}
-  .sheet p.s{margin:0 0 12px;font-size:12.5px;opacity:.6;line-height:1.4}
-  .pick{width:100%;font-family:inherit;cursor:pointer;color:#26323c;text-align:left;border:1px solid rgba(38,50,60,.12);background:#f7fafb;border-radius:14px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:11px;}
-  .pi{width:56px;flex:0 0 auto}
-  .pi svg{display:block;width:100%;height:auto}
-  .pt{flex:1}
-  .pt b{display:block;font-size:13.5px;font-weight:800}
-  .pt small{display:block;font-size:11.5px;opacity:.62;font-weight:600}
-  .flavor{display:block;font-size:11px;font-style:italic;color:#5c7a4a;margin-top:3px}
-  .btns{display:flex;gap:8px;margin-top:6px}
-  .btns button{flex:1;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:12px;border-radius:12px;border:1px solid rgba(38,50,60,.12);background:#eef2f4;color:#26323c;}
-  .btns button.pri{background:linear-gradient(180deg,#ffd95e,#f5bf2e);color:#5e4200}
-  .btns button.bad{background:#ffe6e6;color:#a32424}
-  .loreHead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-  .loreArt{width:64px;flex:0 0 auto}
-  .loreArt svg{display:block;width:100%;height:auto}
-  .loreHead h2{margin:0 0 2px}
-  .who{font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#4c7a3f}
-  .loreBody{font-size:13.5px;line-height:1.55;color:#31414c;white-space:pre-line}
-  .loreBody b{color:#1d5f36}
-  #toast{position:absolute;left:50%;bottom:120px;transform:translate(-50%,10px);background:rgba(28,42,50,.92);color:#fff;font-size:12.5px;font-weight:700;padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;white-space:nowrap;}
-  #toast.on{opacity:1;transform:translate(-50%,0)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:#f2efe7;background:#16223d;-webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#hud{flex:0 0 auto;padding:5px 14px 3px;text-align:center;position:relative;z-index:5}
+.hudTop{display:flex;align-items:center;justify-content:space-between;min-height:24px}
+#place{font-size:10px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;opacity:.6}
+.hudBtns{display:flex;gap:6px}
+.hudBtns button{width:25px;height:25px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.12);color:#fff;font-size:12px;line-height:1;padding:0}
+.hudBtns button:active{transform:scale(.9)}
+.coinRow{display:flex;align-items:center;justify-content:center;gap:6px}
+.coinIcon{width:24px;height:24px}
+.coinIcon svg{display:block;width:100%;height:100%}
+#coins{font-size:29px;font-weight:900;letter-spacing:-.8px;line-height:1.05;
+  font-variant-numeric:tabular-nums}
+#rate{font-size:10.5px;font-weight:600;opacity:.6;min-height:13px;font-variant-numeric:tabular-nums}
+#scene{flex:1 1 auto;position:relative;overflow:hidden;min-height:0;touch-action:manipulation}
+.layer{position:absolute;inset:0;pointer-events:none}
+.layer svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tapCatch{position:absolute;inset:0;z-index:3}
+#hint{position:absolute;left:0;right:0;bottom:3px;text-align:center;z-index:4;
+  font-size:11px;font-weight:700;opacity:.8;pointer-events:none;
+  text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.shake{animation:shake .09s ease-out}
+@keyframes shake{50%{transform:translateY(2px)}}
+.floaty{position:absolute;z-index:6;width:24px;height:24px;pointer-events:none;
+  animation:fly .8s ease-out forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}
+  20%{transform:translate(-50%,-60%) scale(1.05);opacity:1}
+  100%{transform:translate(-50%,-190%) scale(.8);opacity:0}}
+.bob{transform-origin:50% 100%;animation:bob 2.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.sway{transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+.flick{animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.95}50%{opacity:.55}}
+@keyframes riseIn{from{transform:translateY(7%) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.grow{animation:riseIn .45s cubic-bezier(.2,1.3,.4,1)}
+#shop{flex:0 0 auto;padding:6px 8px 8px;z-index:5;
+  background:linear-gradient(180deg,rgba(12,20,36,.5),rgba(12,20,36,.92));
+  border-top:1px solid rgba(255,255,255,.10)}
+#buildRow,#upRow{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#buildRow{margin-bottom:6px}
+.btn{font-family:inherit;color:#f2efe7;text-align:left;border:1px solid rgba(255,255,255,.16);
+  border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));
+  padding:7px 8px;display:flex;align-items:center;gap:7px;min-height:50px}
+.btn:active:not(.off){transform:scale(.97)}
+.btn.off{opacity:.45}
+.btn .ic{width:25px;height:25px;flex:0 0 auto}
+.btn .ic svg{display:block;width:100%;height:100%}
+.btn .tx{flex:1;min-width:0}
+.btn .tx b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.btn .tx small{display:block;font-size:10px;opacity:.66;font-weight:600;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.btn .tx i{display:block;font-style:normal;font-size:10.5px;font-weight:900;color:#ffd766}
+.btn.off .tx i{color:rgba(255,255,255,.45)}
+.btn.big{min-height:56px;border-color:rgba(255,215,102,.42);
+  background:linear-gradient(180deg,rgba(255,215,102,.26),rgba(255,215,102,.10))}
+.btn.big .tx b{font-size:13.5px}
+.btn.done{background:rgba(120,220,150,.16);border-color:rgba(120,220,150,.42);opacity:1}
+.btn.done .tx b{color:#a9f0c0}
+#scrim{position:absolute;inset:0;z-index:30;display:none;padding:16px;
+  background:rgba(8,14,26,.68);align-items:center;justify-content:center}
+#scrim.on{display:flex}
+.sheet{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#fdfbf5;
+  color:#26323c;border-radius:18px;padding:15px;animation:sh .22s ease-out}
+@keyframes sh{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.loreHead{display:flex;gap:11px;align-items:center;margin-bottom:9px}
+.loreArt{width:60px;flex:0 0 auto}
+.loreArt svg{display:block;width:100%;height:auto}
+.who{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#4c7a3f}
+.sheet h2{margin:1px 0 0;font-size:15.5px}
+.body{font-size:13.5px;line-height:1.58;white-space:pre-line;color:#31414c}
+.body b{color:#1d5f36}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;font-family:inherit;font-size:13.5px;font-weight:800;padding:12px;
+  border-radius:12px;border:none;background:#e9edf0;color:#26323c}
+.btns button.pri{background:linear-gradient(180deg,#ffd95e,#f2b91f);color:#5a3f00}
+.btns button.bad{background:#ffe3e3;color:#a02222}
+.btns button:active{transform:scale(.98)}
+#toast{position:absolute;left:50%;bottom:100px;z-index:40;transform:translate(-50%,8px);
+  opacity:0;pointer-events:none;background:rgba(10,18,32,.94);color:#fff;font-size:12px;
+  font-weight:700;padding:8px 14px;border-radius:999px;transition:opacity .2s,transform .2s;
+  max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-height:700px){
+  #coins{font-size:24px}.coinIcon{width:21px;height:21px}
+  .btn{min-height:44px;padding:5px 7px}.btn .tx b{font-size:11px}.btn.big{min-height:48px}
+  #rate{font-size:10px}
+}
+@media (max-height:600px){
+  #shop{padding:4px 6px 6px}.btn{min-height:40px}.btn .tx small{display:none}#hint{display:none}
+}
 </style>
 </head>
 <body>
-<div id="phone">
+<div id="app">
   <div id="hud">
-    <div class="topline">
-      <button class="ib" id="muteBtn">&#128266;</button>
-      <button class="ib" id="resetBtn">&#8635;</button>
+    <div class="hudTop">
+      <span id="place">Cold Camp</span>
+      <span class="hudBtns">
+        <button id="muteBtn">&#128266;</button>
+        <button id="resetBtn">&#8635;</button>
+      </span>
     </div>
-    <div id="title">Tiny Tower Garden</div>
-    <div id="coinRow"><span id="coinIcon"></span><span id="coins">0</span></div>
-    <div id="rate">Tap the tower to earn</div>
-    <div id="away"></div>
+    <div class="coinRow"><span class="coinIcon" id="coinIcon"></span><span id="coins">0</span></div>
+    <div id="rate">Tap to gather</div>
   </div>
-  <div id="world">
-    <div id="scene">
-      <div id="sun"></div>
-      <div class="cloud" style="left:0;top:14%;animation-duration:46s"><div id="cl1"></div></div>
-      <div class="cloud" style="left:0;top:38%;animation-duration:64s;animation-delay:-22s;opacity:.6"><div id="cl2"></div></div>
-      <div id="sceneInner">
-        <div id="spireBox"></div>
-        <div id="towerStack"></div>
-        <div id="groundWrap">
-          <div id="plots"></div>
-          <div id="gardener" style="left:20%"><div class="bob" id="gardenerArt"></div></div>
-        </div>
-      </div>
-    </div>
+  <div id="scene">
+    <div class="layer" id="lySky"></div>
+    <div class="layer" id="lyClouds"></div>
+    <div class="layer" id="lyWeather"></div>
+    <div class="layer" id="lyFence"></div>
+    <div class="layer" id="lyBuild"></div>
+    <div class="layer" id="lyGround"></div>
+    <div class="layer" id="lyPlants"></div>
+    <div class="layer" id="lyProps"></div>
+    <div class="layer" id="lyPeople"></div>
+    <div id="tapCatch"></div>
+    <div id="hint">Tap the ground to gather</div>
   </div>
   <div id="shop">
-    <div class="row">
-      <div class="card" id="bGarden" role="button"><span class="ci" id="icGarden"></span><span class="ct"><b id="tGarden">Plant a Seed</b><small id="dGarden">+0.4 per second</small><i id="cGarden"></i></span></div>
-      <div class="card" id="bHand" role="button"><span class="ci" id="icHand"></span><span class="ct"><b id="tHand">Stronger Tap</b><small id="dHand">+1 coin per tap</small><i id="cHand"></i></span></div>
-    </div>
-    <div class="row">
-      <div class="card" id="bHelper" role="button"><span class="ci" id="icHelper"></span><span class="ct"><b id="tHelper">Hire Helper</b><small id="dHelper">Taps for you</small><i id="cHelper"></i></span></div>
-      <div class="card" id="bFloor" role="button"><span class="ci" id="icFloor"></span><span class="ct"><b id="tFloor">Build a Floor</b><small id="dFloor">Choose its direction</small><i id="cFloor"></i></span></div>
-    </div>
+    <div id="buildRow"></div>
+    <div id="upRow"></div>
   </div>
   <div id="scrim"></div>
   <div id="toast"></div>
 </div>
 <script>
-var C={soil:"#7b5a3c",soilTop:"#956f4a",leaf:"#4faa5a",leafDark:"#357e40",leafLight:"#79c97f",gold:"#f6c445",goldDark:"#c9971f",goldLight:"#ffe081",wood:"#b98555",woodDark:"#8a5f38",obs:"#6f74cc",obsDark:"#4a4e9e",skin:"#f0c39a",cloth:"#5d7fc4",wallA:"#fff6e2",wallB:"#f3e3c6",wallLine:"#d9c3a0",roof:"#c9674e",stone:"#cfc6b6",stoneDark:"#a89c88"};
-function svg(inner,vb){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+vb+'">'+inner+'</svg>';}
-var COIN=svg('<circle cx="12" cy="12" r="10.4" fill="'+C.goldDark+'"/><circle cx="12" cy="11.4" r="9.6" fill="'+C.gold+'"/><circle cx="12" cy="11.4" r="6.6" fill="none" stroke="'+C.goldDark+'" stroke-width="1.1" opacity=".5"/><ellipse cx="8.6" cy="7.6" rx="3" ry="1.9" fill="'+C.goldLight+'" opacity=".75"/>','24 24');
-function fLobby(){return svg('<rect x="0" y="0" width="120" height="64" rx="4" fill="'+C.wallA+'"/><rect x="0" y="0" width="120" height="8" rx="3" fill="'+C.wallLine+'" opacity=".55"/><rect x="0" y="58" width="120" height="6" fill="'+C.stone+'"/><path d="M52 58 L52 34 a8 8 0 0 1 16 0 L68 58 Z" fill="'+C.wood+'" stroke="'+C.woodDark+'" stroke-width="1.4"/><circle cx="64" cy="47" r="1.7" fill="'+C.gold+'"/><rect x="16" y="20" width="20" height="17" rx="2" fill="#9fd6ea" stroke="'+C.wallLine+'" stroke-width="1.6"/><line x1="26" y1="20" x2="26" y2="37" stroke="'+C.wallLine+'" stroke-width="1.2"/><rect x="84" y="20" width="20" height="17" rx="2" fill="#9fd6ea" stroke="'+C.wallLine+'" stroke-width="1.6"/><line x1="94" y1="20" x2="94" y2="37" stroke="'+C.wallLine+'" stroke-width="1.2"/><g transform="translate(40,32)"><path d="M0 18 L0 8" stroke="'+C.leafDark+'" stroke-width="1.6"/><ellipse cx="0" cy="6" rx="5" ry="4.4" fill="'+C.leaf+'"/><ellipse cx="-4" cy="9" rx="4" ry="3.4" fill="'+C.leafDark+'"/><path d="M-5 18 L5 18 L4 24 L-4 24 Z" fill="'+C.roof+'"/></g>','120 64');}
-function fGreenhouse(){var o='<rect x="0" y="0" width="120" height="64" rx="4" fill="#e9f6e2"/>',i;for(i=0;i<4;i++){o+='<rect x="'+(4+i*29)+'" y="12" width="25" height="44" rx="3" fill="#b6e3c0" stroke="#7dbb8c" stroke-width="1.4"/><line x1="'+(16.5+i*29)+'" y1="12" x2="'+(16.5+i*29)+'" y2="56" stroke="#7dbb8c" stroke-width="1"/>';}o+='<path d="M2 12 L60 2 L118 12 Z" fill="#8fce9c" stroke="#5fa26f" stroke-width="1.4" stroke-linejoin="round"/><rect x="0" y="56" width="120" height="8" fill="'+C.soil+'"/><rect x="0" y="56" width="120" height="3" fill="'+C.soilTop+'"/><path d="M10 12 q4 12 0 22" stroke="'+C.leafDark+'" stroke-width="2" fill="none"/><circle cx="10" cy="16" r="3" fill="'+C.leaf+'"/><circle cx="9" cy="25" r="2.6" fill="'+C.leaf+'"/><path d="M110 12 q-4 12 0 20" stroke="'+C.leafDark+'" stroke-width="2" fill="none"/><circle cx="110" cy="16" r="3" fill="'+C.leaf+'"/><circle cx="111" cy="24" r="2.6" fill="'+C.leaf+'"/>';for(i=0;i<3;i++){var x=26+i*34;o+='<path d="M'+x+' 56 L'+x+' 47" stroke="'+C.leafDark+'" stroke-width="1.6"/><ellipse cx="'+(x-4)+'" cy="47" rx="4.4" ry="3.6" fill="'+C.leaf+'"/><ellipse cx="'+(x+4)+'" cy="46" rx="4" ry="3.2" fill="'+C.leafLight+'"/>';}return svg(o,'120 64');}
-function fWorkshop(){return svg('<rect x="0" y="12" width="120" height="52" rx="4" fill="#f6e2cd"/><rect x="0" y="58" width="120" height="6" fill="'+C.woodDark+'"/><rect x="92" y="0" width="12" height="12" rx="2" fill="#b0574a"/><circle cx="100" cy="-2" r="0" fill="#fff"/><path d="M-2 14 L60 2 L122 14 Z" fill="'+C.roof+'" stroke="#a04f3b" stroke-width="1.4" stroke-linejoin="round"/><rect x="14" y="26" width="26" height="26" rx="3" fill="#8d5f39"/><rect x="18" y="30" width="18" height="18" rx="2" fill="#c08f5c"/><circle cx="24" cy="36" r="3.2" fill="'+C.stone+'"/><circle cx="31" cy="43" r="2.6" fill="'+C.stone+'"/><g transform="translate(54,30) rotate(-18)"><rect x="0" y="0" width="4" height="22" rx="1.6" fill="'+C.wood+'"/><path d="M-5 0 L9 0 L9 -6 L2 -6 L2 -9 L-5 -9 Z" fill="#9aa3ab"/></g><g transform="translate(76,34)"><rect x="0" y="6" width="24" height="4" rx="2" fill="#8b939b"/><rect x="2" y="0" width="8" height="8" rx="2" fill="#aab2ba"/></g>','120 64');}
-function fObservatory(){var st='',i,p=[[16,16],[30,8],[46,20],[74,10],[92,17],[106,8],[58,6],[104,30],[10,32]];for(i=0;i<p.length;i++){st+='<circle cx="'+p[i][0]+'" cy="'+p[i][1]+'" r="'+(i%3?1.3:1.9)+'" fill="#fff9d6"/>';}return svg('<rect x="0" y="0" width="120" height="64" rx="4" fill="#3f4382"/>'+st+'<path d="M14 52 a46 30 0 0 1 92 0 Z" fill="'+C.obs+'" stroke="'+C.obsDark+'" stroke-width="1.6"/><path d="M56 24 L64 22 L66 52 L54 52 Z" fill="#2c2f63"/><rect x="0" y="52" width="120" height="12" fill="'+C.stone+'"/><g transform="translate(60,44) rotate(-32)"><rect x="-3" y="-4" width="7" height="22" rx="2.4" fill="'+C.stoneDark+'"/><rect x="-5" y="-9" width="11" height="7" rx="2" fill="'+C.gold+'"/></g>','120 64');}
-var FLOOR={greenhouse:{art:fGreenhouse,label:"Greenhouse",perk:"+50% garden income",flavor:"Glass, warmth, and things that grow too fast."},workshop:{art:fWorkshop,label:"Workshop",perk:"+50% tap power",flavor:"Sawdust and hammers. Your taps hit harder."},observatory:{art:fObservatory,label:"Observatory",perk:"+50% helper speed",flavor:"For looking up. And, apparently, down."}};
-var KEYS=["greenhouse","workshop","observatory"];
-var ICON={seed:svg('<circle cx="12" cy="12" r="10.5" fill="#dff0d8"/><path d="M12 19 L12 11" stroke="'+C.leafDark+'" stroke-width="1.8"/><ellipse cx="8" cy="10" rx="4.6" ry="3.6" fill="'+C.leaf+'"/><ellipse cx="16" cy="9" rx="4.2" ry="3.2" fill="'+C.leafLight+'"/>','24 24'),hand:svg('<circle cx="12" cy="12" r="10.5" fill="#fdeec4"/><path d="M9 16 L9 9 M12 16 L12 7 M15 16 L15 9.5" stroke="#d9a072" stroke-width="2.6" stroke-linecap="round"/><path d="M8 16 q4 3 8 0" stroke="#d9a072" stroke-width="2.4" fill="none" stroke-linecap="round"/>','24 24'),helper:svg('<circle cx="12" cy="12" r="10.5" fill="#e6ecfa"/><circle cx="12" cy="10" r="3.4" fill="'+C.skin+'"/><path d="M6 9 a6 5 0 0 1 12 0 Z" fill="#8a6a3f"/><path d="M6 19 q6 -5 12 0 Z" fill="'+C.cloth+'"/>','24 24'),floor:svg('<circle cx="12" cy="12" r="10.5" fill="#f3e3c6"/><rect x="5" y="14" width="14" height="5" rx="1.4" fill="'+C.wallB+'" stroke="'+C.wallLine+'"/><rect x="7" y="9" width="10" height="5" rx="1.4" fill="'+C.wallA+'" stroke="'+C.wallLine+'"/><path d="M6 9 L12 4 L18 9 Z" fill="'+C.roof+'"/>','24 24')};
-var GROUND=svg('<path d="M0 12 Q60 0 120 12 L120 0 L0 0 Z" fill="#a9d47f"/><rect x="0" y="10" width="120" height="16" fill="'+C.soil+'"/><rect x="0" y="10" width="120" height="4" fill="'+C.soilTop+'"/><circle cx="18" cy="20" r="2" fill="#6b4c32"/><circle cx="82" cy="19" r="1.8" fill="#6b4c32"/><path d="M0 26 q30 6 60 0 t60 0 L120 34 L0 34 Z" fill="#8fb86a"/>','120 34');
-var SPIRE='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 28" width="44" height="22"><path d="M22 28 L22 10 L28 0 L34 10 L34 28 Z" fill="'+C.wallB+'" stroke="'+C.wallLine+'" stroke-width="1.4"/><path d="M28 0 L44 8 L28 9 Z" fill="'+C.roof+'"/><circle cx="28" cy="5" r="2.2" fill="'+C.gold+'"/></svg>';
-var SUN=svg('<circle cx="30" cy="30" r="15" fill="'+C.goldLight+'"/><circle cx="30" cy="30" r="10" fill="'+C.gold+'"/>','60 60');
-function CLOUD(w){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="'+w+'" height="'+(w/2)+'"><g fill="#fff"><ellipse cx="26" cy="16" rx="16" ry="11"/><ellipse cx="42" cy="18" rx="12" ry="9"/><ellipse cx="14" cy="19" rx="11" ry="8"/></g></svg>';}
-var PLANT=[svg('<ellipse cx="12" cy="20" rx="5" ry="2.4" fill="#6b4c32"/>','24 24'),svg('<path d="M12 22 L12 14" stroke="'+C.leafDark+'" stroke-width="1.8"/><ellipse cx="8" cy="13" rx="4" ry="3" fill="'+C.leaf+'"/><ellipse cx="16" cy="14" rx="3.6" ry="2.6" fill="'+C.leafLight+'"/>','24 24'),svg('<path d="M12 24 L12 10" stroke="'+C.leafDark+'" stroke-width="2"/><ellipse cx="12" cy="7" rx="4.6" ry="4" fill="#e86a8e"/><circle cx="12" cy="7" r="1.6" fill="#ffe081"/><ellipse cx="7" cy="14" rx="4" ry="3" fill="'+C.leaf+'"/><ellipse cx="17" cy="15" rx="3.6" ry="2.8" fill="'+C.leafLight+'"/>','24 24'),svg('<path d="M12 24 L12 8" stroke="'+C.leafDark+'" stroke-width="2.2"/><circle cx="12" cy="6" r="4.6" fill="'+C.gold+'"/><circle cx="12" cy="6" r="2" fill="#8a5f38"/><ellipse cx="6" cy="14" rx="4.4" ry="3.2" fill="'+C.leaf+'"/><ellipse cx="18" cy="15" rx="4" ry="3" fill="'+C.leafLight+'"/>','24 24'),svg('<rect x="10.6" y="14" width="2.8" height="10" rx="1" fill="'+C.woodDark+'"/><circle cx="12" cy="9" r="7.4" fill="'+C.leaf+'"/><circle cx="8" cy="11" r="5" fill="'+C.leafDark+'"/><circle cx="16" cy="10" r="5" fill="'+C.leafLight+'"/><circle cx="12" cy="5" r="1.4" fill="#e2646a"/><circle cx="15" cy="12" r="1.2" fill="#e2646a"/>','24 24')];
-var GARDENER=svg('<path d="M5 12 a8 8 0 0 1 16 0 Z" fill="#8a6a3f"/><path d="M3 12 h20 v2.5 h-20 Z" fill="#a3803f"/><circle cx="13" cy="15" r="4.6" fill="'+C.skin+'"/><circle cx="11.4" cy="14.6" r=".9" fill="#3a2c22"/><circle cx="15" cy="14.6" r=".9" fill="#3a2c22"/><path d="M7 22 q6 -4 12 0 L19 32 L7 32 Z" fill="'+C.cloth+'"/>','26 32');
-var LORE={
-garden:[
-{who:"Garden Journal",art:function(){return PLANT[1];},title:"First Sprout",text:"You push a seed into the dark soil and pat it flat.\n\nThe tower creaks behind you, old timbers settling, as if the building itself is breathing. Somewhere in the lobby a cat opens one eye, decides you are not worth the effort, and goes back to sleep.\n\n<b>A garden has started on your doorstep.</b>"},
-{who:"Garden Journal",art:function(){return PLANT[2];},title:"Something Blooms",text:"Overnight, a flower opens. You did not plant that one.\n\nAt the far end of the beds, a figure in a wide straw hat is already halfway down the row, planting without looking up.\n\n<b>She waves. She does not introduce herself.</b>"},
-{who:"Garden Journal",art:function(){return PLANT[3];},title:"The Sunflower",text:"The sunflower grows past the first-floor windows and keeps going.\n\nThe tenants are taking bets on how high it will get. Nobody wins; the flower decides for itself.\n\n<b>It leans east. It always leans east.</b>"},
-{who:"Garden Journal",art:function(){return PLANT[4];},title:"The Old Tree",text:"One of your saplings is not a sapling any more. It is old. Older than the tower.\n\nCarved low in the bark are initials, and a date from long before you arrived. Under them, freshly cut, are your own.\n\n<b>You did not carve them.</b>"}
-],
-hand:[
-{who:"Worn Ledger",art:function(){return ICON.hand;},title:"Calloused",text:"The ledger says you started with one coin. It does not say where the coin came from, and you have stopped asking.\n\nCoins fall, you catch them, they vanish into the till, and the tower gets a little taller.\n\n<b>Your palms are getting hard. That is progress, probably.</b>"},
-{who:"Worn Ledger",art:function(){return ICON.hand;},title:"The Rhythm",text:"A tenant on their way out watches you for a while. \"You're keeping time,\" he says. \"Like a metronome.\"\n\nHe does not sound impressed. He sounds like he is taking notes.\n\n<b>You keep tapping. The beat gets steadier.</b>"},
-{who:"Worn Ledger",art:function(){return COIN;},title:"Golden Touch",text:"The coin you caught mid-air came out warm.\n\nYou flip it. It spins far longer than it should and lands on its edge, standing upright in the dirt. Then it falls over and behaves like a coin again.\n\n<b>You decide not to mention it to anybody.</b>"}
-],
-helper:[
-{who:"Lobby Noticeboard",art:function(){return ICON.helper;},title:"Hired",text:"You pin a notice to the board: HELP WANTED. REASONABLE PAY.\n\nBy noon there are four applicants and one is the cat. You hire a woman named Juno. She has one condition, that the garden gets watered, and starts before you can answer.\n\n<b>Your taps happen without you now. It is a strange feeling.</b>"},
-{who:"Lobby Noticeboard",art:function(){return ICON.helper;},title:"A Full Staff",text:"Juno brought her cousin. Her cousin brought a radio.\n\nThe lobby is louder than it has ever been, the till is heavier than it has ever been, and someone has swept the floor without being asked.\n\n<b>People live here now.</b>"},
-{who:"Lobby Noticeboard",art:function(){return GARDENER;},title:"The Union of Small Hands",text:"There is a meeting in the lobby that you were not invited to.\n\nThe minutes go up on the board: the garden is to be watered daily; breaks are to be taken; nobody works past the sunflower's bedtime, which they have calculated. Juno signs it with a little drawn sprout.\n\n<b>You accept every term. The tower is putting down roots.</b>"}
-],
-floor:[
-{who:"Building Inspector",art:function(){return fLobby();},title:"A Second Storey",text:"You build it in three days. It should have taken six.\n\nThe inspector walks one slow circle around it and writes something without showing you. \"Direction's fine,\" she says. \"Question is where you take it.\"\n\n<b>She leaves before you can answer.</b>"},
-{who:"Building Inspector",art:function(){return fGreenhouse();},title:"The Hum",text:"Late at night you hear it: a low, even hum from somewhere inside the tower.\n\nThe flowerbeds in the garden are moving. Not swaying. Moving, one after another, in order, like something walking beneath them.\n\n<b>You step back. The hum stops.</b>"},
-{who:"Building Inspector",art:function(){return fObservatory();},title:"The Extra Window",text:"There is a window on the top floor that you did not build.\n\nThrough it, a man in a long coat is looking through a telescope, pointed at the ground. He does not turn around.\n\n<b>\"It's coming along,\" he says, to nobody in particular.</b>"},
-{who:"Building Inspector",art:function(){return fWorkshop();},title:"Blueprints",text:"In the workshop you find a roll of blueprints you never drew.\n\nThey show your tower, floor for floor, exactly as you built it. Above the last floor the drawing keeps going, up off the edge of the paper.\n\n<b>Someone has written in the margin: keep going.</b>"}
-]};
-var KEY="tinyTowerGarden.v3";
-function blank(){return{coins:0,plants:0,tapLevel:0,helpers:0,floors:[],sg:0,sh:0,sp:0,sf:0,muted:false,last:Date.now()};}
-var s=blank();
-try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);for(var k in s){if(d[k]!==undefined)s[k]=d[k];}}}catch(e){}
-if(!s.floors||!s.floors.length&&s.floors.length!==0)s.floors=[];
-function save(){s.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
-function nF(t){var n=0;for(var i=0;i<s.floors.length;i++)if(s.floors[i]===t)n++;return n;}
-function tapValue(){return(1+s.tapLevel)*(1+0.5*nF("workshop"));}
-function autoRate(){return s.helpers*tapValue()*(1+0.5*nF("observatory"));}
-function gardenRate(){return s.plants*0.4*(1+0.5*nF("greenhouse"));}
-function perSec(){return autoRate()+gardenRate();}
-function maxPlots(){return 6+3*s.floors.length;}
-function cPlant(){return Math.round(10*Math.pow(1.16,s.plants));}
-function cHand(){return Math.round(25*Math.pow(1.55,s.tapLevel));}
-function cHelper(){return Math.round(120*Math.pow(1.22,s.helpers));}
-function cFloor(){return Math.round(250*Math.pow(1.7,s.floors.length));}
-function fmt(n){if(n>=1e12)return(n/1e12).toFixed(2)+"T";if(n>=1e9)return(n/1e9).toFixed(2)+"B";if(n>=1e6)return(n/1e6).toFixed(2)+"M";if(n>=1e4)return(n/1e3).toFixed(1)+"K";return String(Math.floor(n));}
-var actx=null;
-function beep(f,dur,type,vol){if(s.muted)return;try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();}if(actx.state==="suspended")actx.resume();var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.07,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+0.03);}catch(e){}}
-function $(id){return document.getElementById(id);}
-function toast(m){var el=$("toast");el.textContent=m;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("on");},1700);}
-$("coinIcon").innerHTML=COIN;$("icGarden").innerHTML=ICON.seed;$("icHand").innerHTML=ICON.hand;$("icHelper").innerHTML=ICON.helper;$("icFloor").innerHTML=ICON.floor;$("sun").innerHTML=SUN;$("cl1").innerHTML=CLOUD(54);$("cl2").innerHTML=CLOUD(38);$("gardenerArt").innerHTML=GARDENER;$("groundWrap").insertAdjacentHTML("afterbegin",GROUND);$("spireBox").innerHTML=SPIRE;
-var tSig=null,pSig=null;
-function renderTower(){var sig=s.floors.join("|");if(sig===tSig)return;tSig=sig;var h="";for(var i=s.floors.length-1;i>=0;i--){var f=FLOOR[s.floors[i]];if(f)h+='<div class="floorB">'+f.art()+'</div>';}h+='<div class="floorB">'+fLobby()+'</div>';$("towerStack").innerHTML=h;}
-function stage(i){return Math.min(4,Math.floor(i/3)+1);}
-function renderPlots(){var max=maxPlots(),sig=s.plants+"/"+max;if(sig===pSig)return;var grew=pSig!==null;pSig=sig;var el=$("plots");el.style.gridTemplateColumns="repeat("+Math.min(max,9)+",1fr)";var h="";for(var i=0;i<max;i++){if(i<s.plants){h+='<div class="plot"><div'+(grew&&i===s.plants-1?' class="plantGrow"':' style="display:flex;justify-content:center;width:100%"')+'>'+PLANT[stage(i)]+'</div></div>';}else{h+='<div class="plot">'+PLANT[0]+'</div>';}}el.innerHTML=h;}
-function setCard(id,on){var el=$(id);if(on)el.classList.remove("off");else el.classList.add("off");}
-function renderShop(){$("coins").textContent=fmt(s.coins);var r=perSec();$("rate").textContent=r>0?fmt(r)+" per second":"Tap the tower to earn";var full=s.plants>=maxPlots();$("tGarden").textContent=full?"Garden Full":"Plant a Seed";$("dGarden").textContent=full?"Build a floor for plots":"+0.4 per second";$("cGarden").textContent=full?"MAX":fmt(cPlant())+" coins";setCard("bGarden",!full&&s.coins>=cPlant());$("tHand").textContent="Stronger Tap "+(s.tapLevel+1);$("cHand").textContent=fmt(cHand())+" coins";setCard("bHand",s.coins>=cHand());$("dHelper").textContent=s.helpers>0?s.helpers+" working":"Taps for you";$("cHelper").textContent=fmt(cHelper())+" coins";setCard("bHelper",s.coins>=cHelper());$("dFloor").textContent=s.floors.length?s.floors.length+" built, +3 plots":"Choose its direction";$("cFloor").textContent=fmt(cFloor())+" coins";setCard("bFloor",s.coins>=cFloor());var g=$("gardener");if(s.helpers>0){g.style.display="block";}else{g.style.display="none";}}
-function renderAll(){renderTower();renderPlots();renderShop();}
-function flyCoin(){var sc=$("scene"),d=document.createElement("div");d.className="floaty";d.innerHTML=COIN;d.style.left=(25+Math.random()*50)+"%";d.style.top=(30+Math.random()*35)+"%";sc.appendChild(d);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},860);}
-function doTap(){s.coins+=tapValue();flyCoin();beep(600+Math.random()*90,0.05,"triangle",0.05);var sc=$("scene");sc.classList.add("pop");clearTimeout(doTap.t);doTap.t=setTimeout(function(){sc.classList.remove("pop");},75);renderShop();}
-var queue=[],showing=false;
-function lore(kind,i){var e=LORE[kind][i];if(!e)return;queue.push(e);if(!showing)nextLore();}
-function nextLore(){var sc=$("scrim");if(!queue.length){showing=false;sc.classList.remove("on");sc.innerHTML="";return;}showing=true;var e=queue.shift();sc.innerHTML='<div class="sheet"><div class="loreHead"><div class="loreArt">'+e.art()+'</div><div><div class="who">'+e.who+'</div><h2>'+e.title+'</h2></div></div><div class="loreBody">'+e.text+'</div><div class="btns"><button class="pri" data-a="lore">Continue</button></div></div>';sc.classList.add("on");beep(520,0.14,"sine",0.05);}
-function spend(c){if(s.coins<c)return false;s.coins-=c;return true;}
-function buyGarden(){if(s.plants>=maxPlots()){toast("Garden full. Build a floor for more plots");return;}if(!spend(cPlant())){toast("Need "+fmt(cPlant())+" coins");return;}s.plants++;beep(700,0.11);renderAll();save();if(s.plants===1||s.plants===4||s.plants===8||s.plants===13){lore("garden",s.sg);s.sg++;save();}}
-function buyHand(){if(!spend(cHand())){toast("Need "+fmt(cHand())+" coins");return;}s.tapLevel++;beep(820,0.1,"triangle");renderAll();save();if(s.sh<LORE.hand.length&&(s.tapLevel===1||s.tapLevel===4||s.tapLevel===8)){lore("hand",s.sh);s.sh++;save();}}
-function buyHelper(){if(!spend(cHelper())){toast("Need "+fmt(cHelper())+" coins");return;}s.helpers++;beep(430,0.16,"square",0.05);var g=$("gardener");g.style.left=(10+Math.random()*75)+"%";renderAll();save();if(s.sp<LORE.helper.length&&(s.helpers===1||s.helpers===3||s.helpers===6)){lore("helper",s.sp);s.sp++;save();}}
-function openFloors(){var c=cFloor();if(s.coins<c){toast("Need "+fmt(c)+" coins");return;}var h='<div class="sheet"><h2>Build a floor</h2><p class="s">Pick the direction for your tower. Each floor adds 3 garden plots.</p>';for(var i=0;i<KEYS.length;i++){var f=FLOOR[KEYS[i]];h+='<button class="pick" data-a="build" data-k="'+KEYS[i]+'"><span class="pi">'+f.art()+'</span><span class="pt"><b>'+f.label+'</b><small>'+f.perk+'</small><span class="flavor">'+f.flavor+'</span></span></button>';}h+='<div class="btns"><button data-a="close">Cancel</button></div></div>';var sc=$("scrim");sc.innerHTML=h;sc.classList.add("on");}
-function build(k){var c=cFloor();closeModal();if(!FLOOR[k]||!spend(c))return;s.floors.push(k);beep(300,0.3,"sawtooth",0.05);toast(FLOOR[k].label+" built");renderAll();save();if(s.sf<LORE.floor.length){lore("floor",s.sf);s.sf++;save();}}
-function closeModal(){var sc=$("scrim");sc.classList.remove("on");sc.innerHTML="";}
-$("world").addEventListener("click",doTap);
-$("bGarden").addEventListener("click",buyGarden);
-$("bHand").addEventListener("click",buyHand);
-$("bHelper").addEventListener("click",buyHelper);
-$("bFloor").addEventListener("click",openFloors);
-$("muteBtn").addEventListener("click",function(){s.muted=!s.muted;$("muteBtn").innerHTML=s.muted?"&#128263;":"&#128266;";save();});
-$("resetBtn").addEventListener("click",function(){var sc=$("scrim");sc.innerHTML='<div class="sheet"><h2>Start over?</h2><p class="s">This clears your tower, garden and story.</p><div class="btns"><button data-a="close">Cancel</button><button class="bad" data-a="reset">Reset</button></div></div>';sc.classList.add("on");});
-$("scrim").addEventListener("click",function(ev){var t=ev.target;if(t===this){if(!showing)closeModal();return;}while(t&&t!==this&&!t.getAttribute("data-a"))t=t.parentNode;if(!t||t===this)return;var a=t.getAttribute("data-a");if(a==="lore")nextLore();else if(a==="build")build(t.getAttribute("data-k"));else if(a==="close")closeModal();else if(a==="reset"){var m=s.muted;s=blank();s.muted=m;tSig=null;pSig=null;closeModal();renderAll();save();toast("Fresh soil");}});
-document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
-window.addEventListener("pagehide",save);
-(function(){$("muteBtn").innerHTML=s.muted?"&#128263;":"&#128266;";var away=Math.min((Date.now()-(s.last||Date.now()))/1000,8*3600);if(away>30&&perSec()>0){var earned=perSec()*away*0.5;s.coins+=earned;var a=$("away");a.textContent="Welcome back! Your tower earned "+fmt(earned)+" coins while you were away.";a.classList.add("on");setTimeout(function(){a.classList.remove("on");},9000);}renderAll();setInterval(function(){var r=perSec();if(r>0)s.coins+=r*0.1;if(s.helpers>0&&Math.random()<0.015)flyCoin();renderShop();},100);setInterval(save,5000);if(!s.plants&&!s.tapLevel&&!s.floors.length)setTimeout(function(){toast("Tap the tower to earn your first coin");},600);})();
+var A={"sky":["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"sky0\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#16223d\"/><stop offset=\".52\" stop-color=\"#2a3a63\"/><stop offset=\"1\" stop-color=\"#4b5f8f\"/></linearGradient></defs><rect width=\"340\" height=\"300\" fill=\"url(#sky0)\"/><g fill=\"#fff\" opacity=\".85\"><circle cx=\"325\" cy=\"69\" r=\"1.0\"/><circle cx=\"139\" cy=\"64\" r=\"1.0\"/><circle cx=\"13\" cy=\"113\" r=\"0.9\"/><circle cx=\"222\" cy=\"26\" r=\"1.1\"/><circle cx=\"41\" cy=\"101\" r=\"1.7\"/><circle cx=\"292\" cy=\"131\" r=\"1.6\"/><circle cx=\"16\" cy=\"35\" r=\"1.2\"/><circle cx=\"152\" cy=\"117\" r=\"1.5\"/><circle cx=\"322\" cy=\"48\" r=\"0.8\"/><circle cx=\"173\" cy=\"56\" r=\"1.3\"/><circle cx=\"271\" cy=\"105\" r=\"1.8\"/><circle cx=\"103\" cy=\"30\" r=\"1.7\"/><circle cx=\"278\" cy=\"144\" r=\"1.5\"/><circle cx=\"170\" cy=\"21\" r=\"1.5\"/><circle cx=\"73\" cy=\"147\" r=\"1.4\"/><circle cx=\"209\" cy=\"104\" r=\"0.9\"/><circle cx=\"104\" cy=\"83\" r=\"1.1\"/><circle cx=\"314\" cy=\"13\" r=\"1.6\"/><circle cx=\"36\" cy=\"129\" r=\"1.0\"/><circle cx=\"152\" cy=\"94\" r=\"1.8\"/><circle cx=\"198\" cy=\"141\" r=\"1.4\"/><circle cx=\"258\" cy=\"34\" r=\"1.7\"/><circle cx=\"277\" cy=\"78\" r=\"0.9\"/><circle cx=\"92\" cy=\"124\" r=\"1.7\"/><circle cx=\"20\" cy=\"71\" r=\"1.0\"/><circle cx=\"113\" cy=\"105\" r=\"1.1\"/></g><circle cx=\"272\" cy=\"46\" r=\"18\" fill=\"#eaf0fa\" opacity=\".95\"/><circle cx=\"264\" cy=\"41\" r=\"18\" fill=\"#16223d\"/><path d=\"M0 200 L46 168 L86 190 L132 160 L176 192 L222 164 L268 194 L308 170 L340 188 L340 236 L0 236 Z\" fill=\"#2f3d5c\" opacity=\".9\"/><path d=\"M0 218 L54 198 L108 216 L166 196 L222 218 L278 200 L340 214 L340 236 L0 236 Z\" fill=\"#2f3d5c\" opacity=\".75\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"sky1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4a5a78\"/><stop offset=\".52\" stop-color=\"#8a93aa\"/><stop offset=\"1\" stop-color=\"#d8b9a2\"/></linearGradient></defs><rect width=\"340\" height=\"300\" fill=\"url(#sky1)\"/><g fill=\"#fff\" opacity=\".25\"><circle cx=\"325\" cy=\"69\" r=\"1.0\"/><circle cx=\"139\" cy=\"64\" r=\"1.0\"/><circle cx=\"13\" cy=\"113\" r=\"0.9\"/><circle cx=\"222\" cy=\"26\" r=\"1.1\"/><circle cx=\"41\" cy=\"101\" r=\"1.7\"/><circle cx=\"292\" cy=\"131\" r=\"1.6\"/><circle cx=\"16\" cy=\"35\" r=\"1.2\"/><circle cx=\"152\" cy=\"117\" r=\"1.5\"/><circle cx=\"322\" cy=\"48\" r=\"0.8\"/><circle cx=\"173\" cy=\"56\" r=\"1.3\"/><circle cx=\"271\" cy=\"105\" r=\"1.8\"/><circle cx=\"103\" cy=\"30\" r=\"1.7\"/><circle cx=\"278\" cy=\"144\" r=\"1.5\"/><circle cx=\"170\" cy=\"21\" r=\"1.5\"/><circle cx=\"73\" cy=\"147\" r=\"1.4\"/><circle cx=\"209\" cy=\"104\" r=\"0.9\"/><circle cx=\"104\" cy=\"83\" r=\"1.1\"/><circle cx=\"314\" cy=\"13\" r=\"1.6\"/><circle cx=\"36\" cy=\"129\" r=\"1.0\"/><circle cx=\"152\" cy=\"94\" r=\"1.8\"/><circle cx=\"198\" cy=\"141\" r=\"1.4\"/><circle cx=\"258\" cy=\"34\" r=\"1.7\"/><circle cx=\"277\" cy=\"78\" r=\"0.9\"/><circle cx=\"92\" cy=\"124\" r=\"1.7\"/><circle cx=\"20\" cy=\"71\" r=\"1.0\"/><circle cx=\"113\" cy=\"105\" r=\"1.1\"/></g><circle cx=\"272\" cy=\"52\" r=\"15\" fill=\"#f3d6b4\" opacity=\".8\"/><path d=\"M0 200 L46 168 L86 190 L132 160 L176 192 L222 164 L268 194 L308 170 L340 188 L340 236 L0 236 Z\" fill=\"#5b6a86\" opacity=\".9\"/><path d=\"M0 218 L54 198 L108 216 L166 196 L222 218 L278 200 L340 214 L340 236 L0 236 Z\" fill=\"#5b6a86\" opacity=\".75\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"sky2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9fd8f5\"/><stop offset=\".52\" stop-color=\"#cfeaf2\"/><stop offset=\"1\" stop-color=\"#ffe9c4\"/></linearGradient></defs><rect width=\"340\" height=\"300\" fill=\"url(#sky2)\"/><circle cx=\"282\" cy=\"48\" r=\"22\" fill=\"#ffe58f\"/><circle cx=\"282\" cy=\"48\" r=\"15\" fill=\"#f6c445\"/><path d=\"M0 200 L46 168 L86 190 L132 160 L176 192 L222 164 L268 194 L308 170 L340 188 L340 236 L0 236 Z\" fill=\"#8fbf9a\" opacity=\".9\"/><path d=\"M0 218 L54 198 L108 216 L166 196 L222 218 L278 200 L340 214 L340 236 L0 236 Z\" fill=\"#8fbf9a\" opacity=\".75\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"sky3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7a4a6a\"/><stop offset=\".52\" stop-color=\"#f0a05c\"/><stop offset=\"1\" stop-color=\"#c96f4a\"/></linearGradient></defs><rect width=\"340\" height=\"300\" fill=\"url(#sky3)\"/><circle cx=\"258\" cy=\"170\" r=\"30\" fill=\"#ffe0a8\" opacity=\".92\"/><path d=\"M0 200 L46 168 L86 190 L132 160 L176 192 L222 164 L268 194 L308 170 L340 188 L340 236 L0 236 Z\" fill=\"#6b5470\" opacity=\".9\"/><path d=\"M0 218 L54 198 L108 216 L166 196 L222 218 L278 200 L340 214 L340 236 L0 236 Z\" fill=\"#6b5470\" opacity=\".75\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"sky4\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#9fd8f5\"/><stop offset=\".52\" stop-color=\"#cfeaf2\"/><stop offset=\"1\" stop-color=\"#ffe9c4\"/></linearGradient></defs><rect width=\"340\" height=\"300\" fill=\"url(#sky4)\"/><circle cx=\"282\" cy=\"48\" r=\"22\" fill=\"#ffe58f\"/><circle cx=\"282\" cy=\"48\" r=\"15\" fill=\"#f6c445\"/><path d=\"M0 200 L46 168 L86 190 L132 160 L176 192 L222 164 L268 194 L308 170 L340 188 L340 236 L0 236 Z\" fill=\"#8fbf9a\" opacity=\".9\"/><path d=\"M0 218 L54 198 L108 216 L166 196 L222 218 L278 200 L340 214 L340 236 L0 236 Z\" fill=\"#8fbf9a\" opacity=\".75\"/></svg>"],"clouds":["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><g transform=\"translate(58,60) scale(1)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(196,38) scale(0.7)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(288,74) scale(0.55)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(120,104) scale(0.45)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><g transform=\"translate(58,60) scale(1)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(196,38) scale(0.7)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(288,74) scale(0.55)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(120,104) scale(0.45)\" fill=\"#ffffff\" opacity=\".28\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><g transform=\"translate(58,60) scale(1)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(196,38) scale(0.7)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(288,74) scale(0.55)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(120,104) scale(0.45)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><g transform=\"translate(58,60) scale(1)\" fill=\"#ffd9c0\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(196,38) scale(0.7)\" fill=\"#ffd9c0\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(288,74) scale(0.55)\" fill=\"#ffd9c0\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(120,104) scale(0.45)\" fill=\"#ffd9c0\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 300\" preserveAspectRatio=\"none\"><g transform=\"translate(58,60) scale(1)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(196,38) scale(0.7)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(288,74) scale(0.55)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g><g transform=\"translate(120,104) scale(0.45)\" fill=\"#ffffff\" opacity=\".8\"><ellipse cx=\"0\" cy=\"0\" rx=\"30\" ry=\"14\"/><ellipse cx=\"20\" cy=\"4\" rx=\"22\" ry=\"11\"/><ellipse cx=\"-20\" cy=\"5\" rx=\"17\" ry=\"9\"/></g></svg>"]};
+var STAGES=[{"key":"camp","name":"Cold Camp","phase":0,"need":0,"hit":1,"auto":0,"line":"You are outside in the cold. Tap the ground to gather wood."},{"key":"lean","name":"Lean-to","phase":0,"need":45,"hit":2,"auto":0,"line":"A tarp tied to two stakes. It cuts the wind in one direction."},{"key":"shack","name":"Timber Shack","phase":1,"need":220,"hit":4,"auto":1,"line":"Four walls and a stove. You are not dying tonight."},{"key":"long","name":"Long House","phase":2,"need":1100,"hit":9,"auto":4,"line":"Room to stand up in, and a window that keeps the heat."},{"key":"cottage","name":"Stone Cottage","phase":2,"need":5500,"hit":20,"auto":14,"line":"Stone holds the warmth. This one is built to stay."},{"key":"tower","name":"Tower Base","phase":3,"need":28000,"hit":46,"auto":50,"line":"You stop patching the roof and start building upward."},{"key":"tower2","name":"Second Storey","phase":3,"need":140000,"hit":100,"auto":170,"line":"A staircase. A room upstairs you have no use for yet."},{"key":"tower3","name":"Tall Tower","phase":4,"need":700000,"hit":215,"auto":600,"line":"The tower leans east. It always leans east."},{"key":"garden","name":"Cosy Garden","phase":4,"need":3500000,"hit":460,"auto":2200,"line":"Glass, green, and somewhere to sit. You made it."}];
+var LORE=[{"who":"Survival Notes","title":"Night One","art":"lore_character","text":"Your hands are too cold to hold the stick properly, so you tap it against the frozen ground instead. One piece at a time. That is the whole plan.\n\nThere is a wall behind you that cuts the wind in one direction. You have decided that is enough for now.\n\n<b>Tap the ground. Gather what you can before dark.</b>"},{"who":"Survival Notes","title":"A Tarp and a Hope","art":"lore_tent","text":"You tie the tarpaulin to two stakes and drape it down to the ground. It is not shelter, but the wind hits your back instead of your face, which is an improvement you can measure.\n\nYou sleep badly and wake up alive. Both of those surprise you.\n\n<b>Keep gathering. Keep going.</b>"},{"who":"Survival Notes","title":"Four Walls","art":"lore_shack","text":"The stove takes three attempts to stop smoking you out. When it finally draws, the whole hut changes. The tin wall goes warm, and you sit with your palms flat against it until they stop aching.\n\nYou put a window in because you could, not because it was wise. You spend more time looking through it than you expected.\n\n<b>You have a house. Small and ugly and borrowed. But it is warm.</b>"},{"who":"The Tower Ledger","title":"Looking Up","art":"lore_shack","text":"The hut is sound but it is not enough, and you have started thinking about the word enough in a way you did not before.\n\nYou climb onto the roof to fix the tarpaulin and find yourself, for no practical reason, looking higher than you need to. There is nothing up there. You want to build toward it anyway.\n\n<b>The first proper floor goes up badly. You rebuild it twice.</b>"},{"who":"The Tower Ledger","title":"The Second Storey","art":"lore_warm","text":"A staircase, which cost more than the walls. You stand at the bottom of it for a while before going up, because going up means there is something to go up to.\n\nThe room upstairs is empty and unfinished, and you sit in it anyway, on the bare boards, doing nothing at all, for most of an afternoon.\n\n<b>It is the first time you have been warm with the door open.</b>"},{"who":"The Tower Ledger","title":"The Window You Did Not Build","art":"lore_obs","text":"There is a window on the top floor that you did not put there.\n\nYou check from outside: no window. You go up: no window. You go down and look up: window, with a warm light behind it.\n\nThrough it, just once, you see a man in a long coat looking through a telescope, pointed at the ground rather than the sky.\n\n<b>You decide to keep building. It seems rude not to.</b>"},{"who":"The Garden Journal","title":"Something Blooms","art":"lore_seed","text":"The plot by the door was meant for firewood. Juno puts two rows of seed in it anyway, does not ask, and you do not stop her.\n\nNine days later there is a flower, which is not something you had any hand in.\n\n<b>You have something that grows here. You are working out how you feel about it.</b>"},{"who":"The Garden Journal","title":"The Sunflower","art":"lore_bed","text":"It grows past the first-floor windows and keeps going, and by late summer it has reached the top floor and stopped, as if that was the plan all along.\n\nIt leans east. Every morning it leans east, and in the afternoon it has turned back, and by evening it is east again.\n\n<b>Juno says it is following something. She does not say what.</b>"},{"who":"The Garden Journal","title":"Warm Enough","art":"lore_fire","text":"You build the bench facing the beds and sit on it with a mug, and the whole thing is so small and ordinary that you almost miss how far it is from the tarpaulin.\n\nA cat you never named comes out of the greenhouse, sits on the far end of the bench, and tolerates you.\n\n<b>Fire. Flowers. Roof. You are warm, and you are not going anywhere.</b>"}];
+var UP=[{"key":"warm","name":"Warmer Bedroll","art":"fire","base":30,"mult":1.55,"kind":"tap"},{"key":"hand","name":"Sharper Hands","art":"hand","base":75,"mult":1.52,"kind":"tap"},{"key":"axe","name":"Better Axe","art":"axe","base":260,"mult":1.55,"kind":"forest"},{"key":"plot","name":"Plant a Bed","art":"seed","base":180,"mult":1.5,"kind":"garden"},{"key":"helper","name":"Hire a Helper","art":"hand","base":1200,"mult":1.62,"kind":"helper"}];
+var KEY="tinyTowerGarden.v4";
 </script>
 </body>
 </html>
